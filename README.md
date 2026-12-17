@@ -69,3 +69,24 @@ docker-compose.yml
 - У `schema.sql` функція `assign_location_order` відкривалась `$`, а закривалась `$`; потрібен `$$` — виправлено.
 - `visit_order` у діаграмі `NOT NULL`, у `schema.sql` — nullable; `UNIQUE` зроблено `DEFERRABLE`, щоб зсувати порядок.
 - Swagger вказує порт 3000 і `currentVersion`, тести — порт 4567 і `current_version`; орієнтир — тести.
+
+## Тестування продуктивності (k6, лабораторна 2)
+
+Для baseline PostgreSQL, застосунок і k6 працюють на одному комп'ютері **без Docker**
+(Docker-контейнер лише додав би накладні витрати, які оцінюються в наступній роботі).
+
+```bash
+# PostgreSQL 16 встановлений локально, порт 5432, роль/БД traveler (пароль traveler), схема з docs/schema.sql
+DATABASE_URL=postgres://traveler:traveler@127.0.0.1:5432/traveler npm start
+
+cd tests/performance-tests
+k6 run tests/smoke-test.js          # перевірка працездатності
+k6 run tests/load-test.js           # Load: 1000 VU, 5m + 10m + 5m
+k6 run -e THINK_SCALE=0.2 tests/stress-test.js    # Stress: сходи до 2500 VU + відновлення
+k6 run -e THINK_SCALE=0.2 tests/spike-test.js     # Spike: 200 -> 3000 VU за 30 с
+k6 run tests/endurance-test.js      # Endurance: 5m + 30m + 2m
+```
+
+Сценарій користувача - `tests/realistic-user-journey-test.js` (нові, досвідчені користувачі, переглядачі, з паузами).
+Підсумок і таблиця «фаза -> VU -> p50/p95/p99 -> помилки» зберігаються в `tests/performance-tests/reports/`.
+`scripts/sysmon.ps1` записує завантаження ЦП і пам'ять node/postgres/k6 під час тесту.
