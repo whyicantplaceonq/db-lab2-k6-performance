@@ -11,7 +11,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000",
+      "url": "http://localhost:4567",
       "description": "Development server"
     }
   ],
@@ -19,8 +19,22 @@
     "/api/travel-plans": {
       "get": {
         "summary": "List travel plans",
-        "description": "Retrieve all travel plans",
+        "description": "Retrieve travel plans, most recently updated first. Optional limit/offset keep the response bounded.",
         "tags": ["Travel Plans"],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of travel plans",
@@ -215,7 +229,7 @@
     "/api/locations/{id}": {
       "put": {
         "summary": "Update location",
-        "description": "Update location details",
+        "description": "Update location details. Optimistic locking: the request must carry the current version of the location; a stale version is rejected with 409. Passing visit_order moves the location and shifts the others.",
         "tags": ["Locations"],
         "parameters": [
           {
@@ -248,6 +262,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ConflictError"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
@@ -479,7 +496,7 @@
       },
       "Location": {
         "type": "object",
-        "required": ["id", "travel_plan_id", "name", "visit_order", "created_at"],
+        "required": ["id", "travel_plan_id", "name", "visit_order", "version", "created_at"],
         "properties": {
           "id": {
             "type": "string",
@@ -526,6 +543,11 @@
             "type": "integer",
             "minimum": 1,
             "description": "Order in which this location will be visited"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version number for optimistic locking of the location"
           },
           "arrival_date": {
             "type": "string",
@@ -613,7 +635,18 @@
       },
       "UpdateLocationRequest": {
         "type": "object",
+        "required": ["version"],
         "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Current version of the location (optimistic locking)"
+          },
+          "visit_order": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Move the location to this position; the other locations are shifted"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -721,7 +754,7 @@
       },
       "ConflictResponse": {
         "type": "object",
-        "required": ["error", "currentVersion"],
+        "required": ["error", "current_version"],
         "properties": {
           "error": {
             "type": "string",
@@ -827,7 +860,7 @@
                 "summary": "Version conflict",
                 "value": {
                   "error": "Conflict: Travel plan was modified by another user",
-                  "currentVersion": 5,
+                  "current_version": 5,
                   "message": "Please refresh and try again"
                 }
               }

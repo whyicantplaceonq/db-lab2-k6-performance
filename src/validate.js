@@ -157,7 +157,11 @@ export function parseCreateLocation(body) {
 
 export function parseUpdateLocation(body) {
   const r = parseBody(body, LOCATION_FIELDS, {
-    extra: { visit_order: { rule: rules.order, nullable: false } },
+    required: ['version'],
+    extra: {
+      visit_order: { rule: rules.order, nullable: false },
+      version: { rule: rules.version, nullable: false },
+    },
   });
   checkTimes(r);
   return finish(r);

@@ -1,5 +1,5 @@
 import { query, withTx } from '../db.js';
-import { notFound } from '../errors.js';
+import { conflict, notFound } from '../errors.js';
 
 const LOCATION_COLS = new Set([
   'name', 'address', 'latitude', 'longitude', 'arrival_date', 'departure_date', 'budget', 'notes',
@@ -28,8 +28,10 @@ export async function addLocation(planId, d) {
   });
 }
 
+// Оптимістичне блокування локації: UPDATE ... WHERE id = $1 AND version = $2.
+// Сусіди, яких зсунули при зміні visit_order, version не змінюють — їхній вміст той самий.
 export async function updateLocation(id, data) {
-  const { visit_order: newOrder, ...fields } = data;
+  const { visit_order: newOrder, version, ...fields } = data;
   const keys = Object.keys(fields).filter((k) => LOCATION_COLS.has(k));
 
   return withTx(async (client) => {
@@ -41,8 +43,10 @@ export async function updateLocation(id, data) {
       await lockPlan(client, planId);
       // відкладена перевірка UNIQUE дозволяє зсунути сусідів в одному UPDATE
       await client.query('SET CONSTRAINTS unique_plan_order DEFERRED');
-      const cur = await client.query('SELECT visit_order FROM locations WHERE id = $1 FOR UPDATE', [id]);
+      const cur = await client.query(
+        'SELECT visit_order, version FROM locations WHERE id = $1 FOR UPDATE', [id]);
       if (!cur.rows.length) throw notFound('Location'); // видалено, поки чекали на блокування
+      if (cur.rows[0].version !== version) throw conflict('location', cur.rows[0].version);
       if (cur.rows[0].visit_order !== newOrder) {
         await client.query(
           `UPDATE locations SET visit_order = visit_order + 1
@@ -52,22 +56,22 @@ export async function updateLocation(id, data) {
       }
     }
 
-    const sets = keys.map((k, i) => `${k} = $${i + 2}`);
-    const params = [id, ...keys.map((k) => fields[k])];
+    const params = [id, version, ...keys.map((k) => fields[k])];
+    const sets = keys.map((k, i) => `${k} = $${i + 3}`);
     if (newOrder !== undefined) {
       params.push(newOrder);
       sets.push(`visit_order = $${params.length}`);
     }
-    if (!sets.length) {
-      const { rows } = await client.query('SELECT * FROM locations WHERE id = $1', [id]);
-      return rows[0];
-    }
+    sets.push('version = version + 1');
     const { rows } = await client.query(
-      `UPDATE locations SET ${sets.join(', ')} WHERE id = $1 RETURNING *`,
+      `UPDATE locations SET ${sets.join(', ')} WHERE id = $1 AND version = $2 RETURNING *`,
       params,
     );
-    if (!rows.length) throw notFound('Location');
-    return rows[0];
+    if (rows.length) return rows[0];
+
+    const cur = await client.query('SELECT version FROM locations WHERE id = $1', [id]);
+    if (!cur.rows.length) throw notFound('Location');
+    throw conflict('location', cur.rows[0].version);
   });
 }
 

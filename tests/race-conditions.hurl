@@ -60,6 +60,8 @@ Content-Type: application/json
 
 HTTP 201
 [Captures]
+location_a_id: jsonpath "$.id"
+location_a_version: jsonpath "$.version"
 location_a_order: jsonpath "$.visit_order"
 
 POST {{host}}/api/travel-plans/{{race_plan_id}}/locations
@@ -94,7 +96,48 @@ jsonpath "$.locations[0].visit_order" == 1
 jsonpath "$.locations[1].visit_order" == 2
 jsonpath "$.locations[2].visit_order" == 3
 
-# Strategy 3: Cascade Delete Race Condition Test
+# Strategy 3: Lost update on a location (two clients hold the same version)
+# Client A changes budget
+PUT {{host}}/api/locations/{{location_a_id}}
+Content-Type: application/json
+{
+  "budget": 75.00,
+  "version": {{location_a_version}}
+}
+
+HTTP 200
+[Asserts]
+jsonpath "$.budget" == 75.00
+jsonpath "$.version" == 2
+
+# Client B changes notes, but still has the old version -> conflict, not silent overwrite
+PUT {{host}}/api/locations/{{location_a_id}}
+Content-Type: application/json
+{
+  "notes": "Tickets booked!",
+  "version": {{location_a_version}}
+}
+
+HTTP 409
+[Asserts]
+jsonpath "$.error" contains "Conflict"
+jsonpath "$.current_version" == 2
+
+# Client B retries with the current version -> both changes are kept
+PUT {{host}}/api/locations/{{location_a_id}}
+Content-Type: application/json
+{
+  "notes": "Tickets booked!",
+  "version": 2
+}
+
+HTTP 200
+[Asserts]
+jsonpath "$.budget" == 75.00
+jsonpath "$.notes" == "Tickets booked!"
+jsonpath "$.version" == 3
+
+# Strategy 4: Cascade Delete Race Condition Test
 DELETE {{host}}/api/travel-plans/{{race_plan_id}}
 
 HTTP 204

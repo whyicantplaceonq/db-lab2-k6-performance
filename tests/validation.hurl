@@ -314,7 +314,8 @@ PUT {{host}}/api/locations/{{valid_location_id}}
 Content-Type: application/json
 {
   "name": "Updated Location",
-  "latitude": -91.0
+  "latitude": -91.0,
+  "version": 1
 }
 
 HTTP 400
@@ -326,7 +327,8 @@ PUT {{host}}/api/locations/{{valid_location_id}}
 Content-Type: application/json
 {
   "arrival_date": "2025-06-02T18:00:00Z",
-  "departure_date": "2025-06-02T08:00:00Z"
+  "departure_date": "2025-06-02T08:00:00Z",
+  "version": 1
 }
 
 HTTP 400
@@ -352,13 +354,36 @@ jsonpath "$.error" exists
 PUT {{host}}/api/locations/00000000-0000-0000-0000-000000000000
 Content-Type: application/json
 {
-  "name": "Ghost Location"
+  "name": "Ghost Location",
+  "version": 1
 }
 
 HTTP 404
 [Asserts]
 jsonpath "$.error" exists
 
+# Test 27: Update location without version (optimistic locking)
+PUT {{host}}/api/locations/{{valid_location_id}}
+Content-Type: application/json
+{
+  "notes": "Updated without version"
+}
+
+HTTP 400
+[Asserts]
+jsonpath "$.error" contains "Validation error"
+
+# Test 27b: Update location with invalid version (zero)
+PUT {{host}}/api/locations/{{valid_location_id}}
+Content-Type: application/json
+{
+  "notes": "Updated with zero version",
+  "version": 0
+}
+
+HTTP 400
+[Asserts]
+jsonpath "$.error" contains "Validation error"
 
 # Test 28: Malformed JSON request
 POST {{host}}/api/travel-plans
