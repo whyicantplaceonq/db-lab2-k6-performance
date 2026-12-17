@@ -27,7 +27,7 @@ CREATE TABLE locations (
     address TEXT,
     latitude DECIMAL(10, 6),
     longitude DECIMAL(11, 6),
-    visit_order INTEGER CHECK (visit_order > 0),
+    visit_order INTEGER NOT NULL CHECK (visit_order > 0),
     arrival_date TIMESTAMP WITH TIME ZONE,
     departure_date TIMESTAMP WITH TIME ZONE,
     budget DECIMAL(10,2),
@@ -38,7 +38,8 @@ CREATE TABLE locations (
     CONSTRAINT check_coordinates_lng CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
     CONSTRAINT check_location_dates CHECK (departure_date IS NULL OR arrival_date IS NULL OR departure_date >= arrival_date),
     CONSTRAINT check_location_budget CHECK (budget IS NULL OR budget >= 0),
-    CONSTRAINT unique_plan_order UNIQUE (travel_plan_id, visit_order)
+    -- DEFERRABLE дозволяє зсувати сусідні локації одним UPDATE при зміні порядку
+    CONSTRAINT unique_plan_order UNIQUE (travel_plan_id, visit_order) DEFERRABLE INITIALLY IMMEDIATE
 );
 
 -- Trigger to auto-assign visit_order for new locations
