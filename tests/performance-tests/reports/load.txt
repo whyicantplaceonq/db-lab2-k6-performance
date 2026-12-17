@@ -1,0 +1,135 @@
+     █ New User Journey
+
+       ✓ status is one of [200]
+       ✓ API is healthy
+       ✓ status is healthy
+
+       █ Browse examples
+
+         ✓ status is one of [200]
+         ✓ plans list retrieved
+         ✓ response is array
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+       █ Create first plan
+
+         ✓ status is one of [201]
+         ✓ plan created successfully
+         ✓ plan has valid UUID
+         ✓ plan has version 1
+         ✓ status is one of [200]
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+         █ Add locations gradually
+
+           ✓ status is one of [201]
+           ✓ location created successfully
+           ✓ location has visit_order
+           ✓ location linked to plan
+           ✓ status is one of [200]
+           ✓ plan retrieved successfully
+           ✓ plan has locations array
+
+         █ Fix mistakes
+
+           ✓ status is one of [200,409]
+           ✗ plan updated successfully
+            ↳  59% — ✓ 6119 / ✗ 4084
+           ✗ version incremented
+            ↳  59% — ✓ 6119 / ✗ 4084
+
+     █ Experienced User Journey
+
+       █ View my plans
+
+         ✓ status is one of [200]
+         ✓ plans list retrieved
+         ✓ response is array
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+         █ Add new locations
+
+           ✓ status is one of [201]
+           ✓ location created successfully
+           ✓ location has visit_order
+           ✓ location linked to plan
+
+         █ Update existing locations
+
+           ✓ status is one of [200,409]
+           ✗ location updated successfully
+            ↳  75% — ✓ 17739 / ✗ 5812
+           ✗ location version incremented
+            ↳  75% — ✓ 17739 / ✗ 5812
+
+         █ Update plan details
+
+           ✓ status is one of [200,409]
+           ✗ plan updated successfully
+            ↳  72% — ✓ 12347 / ✗ 4799
+           ✗ version incremented
+            ↳  72% — ✓ 12347 / ✗ 4799
+
+         █ Remove unnecessary
+
+           ✓ status is one of [204,404]
+           ✓ location deleted (or already gone)
+
+     █ Browser Journey
+
+       ✓ status is one of [200]
+       ✓ plans list retrieved
+       ✓ response is array
+       ✓ plan retrieved successfully
+       ✓ plan has locations array
+
+     actions_per_session............: avg=9.597415  min=4     med=8        max=18       p(90)=16      p(95)=17      p(99)=18      
+   ✓ api_errors.....................: 0.00%   ✓ 0          ✗ 326744
+     checks.........................: 97.21%  ✓ 1026760    ✗ 29390 
+     data_received..................: 1.9 GB  1.5 MB/s
+     data_sent......................: 75 MB   60 kB/s
+     group_duration.................: avg=13.35s    min=1s    med=11.96s   max=1m3s     p(90)=32.91s  p(95)=39.91s  p(99)=48.17s  
+     http_req_blocked...............: avg=1.32µs    min=0s    med=0s       max=3ms      p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_connecting............: avg=1.04µs    min=0s    med=0s       max=1.14ms   p(90)=0s      p(95)=0s      p(99)=0s      
+   ✓ http_req_duration..............: avg=712.06µs  min=0s    med=535.95µs max=160.87ms p(90)=1.21ms  p(95)=1.48ms  p(99)=1.93ms  
+       { expected_response:true }...: avg=712.06µs  min=0s    med=535.95µs max=160.87ms p(90)=1.21ms  p(95)=1.48ms  p(99)=1.93ms  
+   ✓ http_req_failed................: 0.00%   ✓ 0          ✗ 326744
+     http_req_receiving.............: avg=111.37µs  min=0s    med=0s       max=19.55ms  p(90)=522µs   p(95)=641.1µs p(99)=872.75µs
+     http_req_sending...............: avg=951ns     min=0s    med=0s       max=7.07ms   p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_tls_handshaking.......: avg=0s        min=0s    med=0s       max=0s       p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_waiting...............: avg=599.73µs  min=0s    med=520µs    max=160.87ms p(90)=1.05ms  p(95)=1.19ms  p(99)=1.74ms  
+     http_reqs......................: 326744  260.431325/s
+     iteration_duration.............: avg=26.91s    min=9.06s med=20.5s    max=1m3s     p(90)=44.66s  p(95)=47.59s  p(99)=51.84s  
+     iterations.....................: 34045   27.135569/s
+     optimistic_lock_conflicts......: 100.00% ✓ 14695      ✗ 0     
+     session_completion_rate........: 100.00% ✓ 34045      ✗ 0     
+     session_duration_seconds.......: avg=26.915564 min=9.069 med=20.5     max=63.355   p(90)=44.6632 p(95)=47.5946 p(99)=51.84648
+     user_type_distribution.........: 34045   27.135569/s
+     vus............................: 1       min=1        max=1000
+     vus_max........................: 1000    min=1000     max=1000
+  Per-phase (60s), latency in ms
+  phase  from_s   VUs   reqs     rps    avg    p50    p95    p99    max  fail%
+      0       0   100   2234    37.2    1.1    1.0    2.0    2.5   41.4   0.00
+      1      60   300   6477   108.0    0.9    0.7    1.8    2.4   28.3   0.00
+      2     120   500  10808   180.1    0.7    0.6    1.5    1.9   31.7   0.00
+      3     180   700  15292   254.9    0.7    0.5    1.4    1.7   68.1   0.00
+      4     240   900  19401   323.4    0.7    0.5    1.4    1.8   37.1   0.00
+      5     300  1000  21568   359.5    0.7    0.5    1.4    1.8  160.9   0.00
+      6     360  1000  21180   353.0    0.7    0.5    1.4    1.9   54.1   0.00
+      7     420  1000  21371   356.2    0.7    0.5    1.4    1.7   45.5   0.00
+      8     480  1000  21250   354.2    0.7    0.5    1.4    1.8  141.4   0.00
+      9     540  1000  21345   355.8    0.7    0.5    1.4    1.8   48.2   0.00
+     10     600  1000  21231   353.9    0.7    0.5    1.5    1.9   34.1   0.00
+     11     660  1000  21356   355.9    0.7    0.5    1.5    2.3   50.4   0.00
+     12     720  1000  21592   359.9    0.7    0.5    1.4    1.7   37.4   0.00
+     13     780  1000  21306   355.1    0.7    0.5    1.4    1.8   79.1   0.00
+     14     840  1000  21540   359.0    0.7    0.5    1.4    1.8   46.2   0.00
+     15     900   900  20179   336.3    0.7    0.5    1.5    1.8   58.4   0.00
+     16     960   700  15793   263.2    0.8    0.5    1.5    2.3  114.5   0.00
+     17    1020   500  11778   196.3    0.7    0.6    1.4    1.7   29.5   0.00
+     18    1080   300   7530   125.5    0.7    0.6    1.5    1.8   29.4   0.00
+     19    1140   100   3274    54.6    0.8    0.7    1.6    1.8   25.5   0.00
+     20    1200     0    239     4.0    1.5    0.9    2.2    7.0   44.1   0.00

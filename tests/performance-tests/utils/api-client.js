@@ -26,11 +26,15 @@ function makeRequest(method, url, body = null, expectedStatuses = [200], operati
 
   const statuses = Array.isArray(expectedStatuses) ? expectedStatuses : [expectedStatuses];
 
+  // name = шаблон URL без ідентифікаторів: за замовчуванням k6 ставить у тег name повний URL,
+  // і кожен UUID створює нову часову серію (сотні тисяч серій - зайва пам'ять і CPU навантажувача)
+  const endpoint = url.replace(/\/[0-9a-f-]{36}/g, '/:id');
   const params = {
     headers: DEFAULT_HEADERS,
     tags: {
       type: operationType,
-      endpoint: url.replace(/\/[0-9a-f-]{36}/g, '/:id'),
+      endpoint,
+      name: endpoint,
       phase: phaseTag(),
     },
     responseCallback: http.expectedStatuses(...statuses),
