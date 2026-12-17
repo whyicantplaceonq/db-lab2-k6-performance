@@ -9,7 +9,7 @@ $dir = Split-Path -Parent $Out
 if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
 'time,cpu_total_pct,mem_free_mb,api_ws_mb,api_cpu_s,api_handles,pg_procs,pg_ws_mb,k6_ws_mb,k6_cpu_s' | Out-File -Encoding ascii $Out
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
-function F($v, $fmt = 'N1') { ([double]$v).ToString($fmt, $inv) }
+function F($v, $fmt = 'F1') { ([double]$v).ToString($fmt, $inv) }
 while ($true) {
   $apiPid = (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
   $api = if ($apiPid) { Get-Process -Id $apiPid -ErrorAction SilentlyContinue }
