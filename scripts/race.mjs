@@ -81,14 +81,15 @@ async function problem2() {
 async function reorder() {
   console.log('\n# Зміна visit_order під навантаженням');
   const plan = await newPlan({ title: 'Reorder' });
-  const ids = [];
+  const locs0 = [];
   for (const n of ['A', 'B', 'C', 'D']) {
-    ids.push((await call('POST', `/api/travel-plans/${plan.id}/locations`, { name: n })).body.id);
+    locs0.push((await call('POST', `/api/travel-plans/${plan.id}/locations`, { name: n })).body);
   }
+  const v = (l) => ('version' in l ? { version: l.version } : {});
   const rs = await Promise.all([
-    call('PUT', `/api/locations/${ids[3]}`, { visit_order: 1 }),
-    call('PUT', `/api/locations/${ids[2]}`, { visit_order: 1 }),
-    call('PUT', `/api/locations/${ids[1]}`, { visit_order: 1 }),
+    call('PUT', `/api/locations/${locs0[3].id}`, { visit_order: 1, ...v(locs0[3]) }),
+    call('PUT', `/api/locations/${locs0[2].id}`, { visit_order: 1, ...v(locs0[2]) }),
+    call('PUT', `/api/locations/${locs0[1].id}`, { visit_order: 1, ...v(locs0[1]) }),
     call('POST', `/api/travel-plans/${plan.id}/locations`, { name: 'E' }),
   ]);
   const locs = (await call('GET', `/api/travel-plans/${plan.id}`)).body.locations;
@@ -122,6 +123,14 @@ async function problem3() {
       [a.status, b.status].sort().join() === '200,409');
     const loser = a.status === 409 ? a : b;
     check('409 містить current_version', loser.body.current_version === 2);
+    // програвший перечитує локацію і повторює свою зміну вже з актуальною версією
+    const fresh = (await call('GET', `/api/travel-plans/${plan.id}`)).body.locations[0];
+    const patch = a.status === 409 ? { budget: 75 } : { notes: 'Tickets booked!' };
+    const retry = await call('PUT', `/api/locations/${loc.id}`, full(fresh, patch));
+    const merged = (await call('GET', `/api/travel-plans/${plan.id}`)).body.locations[0];
+    check('повтор з новою version -> 200, обидві зміни збережено',
+      retry.status === 200 && merged.budget === 75 && merged.notes === 'Tickets booked!' && merged.version === 3,
+      `budget=${merged.budget}, notes="${merged.notes}", version=${merged.version}`);
   } else {
     check('обидві зміни збережено (БЕЗ версій цього не гарантовано)', bothApplied,
       bothApplied ? '' : 'одна зміна втрачена — lost update');

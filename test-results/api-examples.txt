@@ -1,0 +1,27 @@
+$ POST /api/travel-plans   {"title":"Європа","budget":2000,"currency":"EUR"}
+{"id":"0cd72864-ca9d-4b2d-be05-2eeb3c728d1e","title":"Європа","description":null,"start_date":null,"end_date":null,"budget":2000,"currency":"EUR","is_public":false,"version":1,"created_at":"2026-12-17T10:38:43.245Z","updated_at":"2026-12-17T10:38:43.245Z"}
+HTTP 201
+
+$ PUT /api/travel-plans/{id}   {"budget":2500,"version":1}   # User A
+{"id":"0cd72864-ca9d-4b2d-be05-2eeb3c728d1e","title":"Європа","description":null,"start_date":null,"end_date":null,"budget":2500,"currency":"EUR","is_public":false,"version":2,"created_at":"2026-12-17T10:38:43.245Z","updated_at":"2026-12-17T10:38:43.504Z"}
+HTTP 200
+
+$ PUT /api/travel-plans/{id}   {"title":"Супер Європа","version":1}   # User B зі старою версією
+{"error":"Conflict: travel plan was modified by another user","current_version":2,"message":"Reload the travel plan and retry the update with the current version.","timestamp":"2026-12-17T10:38:43.566Z"}
+HTTP 409
+
+$ POST /api/travel-plans/{id}/locations   {"name":"Paris","budget":50,"notes":"Book tickets"}
+{"id":"633fa7e8-424d-4ffe-848d-3772ef6c4647","travel_plan_id":"0cd72864-ca9d-4b2d-be05-2eeb3c728d1e","name":"Paris","address":null,"latitude":null,"longitude":null,"visit_order":1,"arrival_date":null,"departure_date":null,"budget":50,"notes":"Book tickets","version":1,"created_at":"2026-12-17T10:38:43.648Z"}
+HTTP 201
+
+$ PUT /api/locations/{id}   {"budget":75,"version":1}   # User A
+{"id":"633fa7e8-424d-4ffe-848d-3772ef6c4647","travel_plan_id":"0cd72864-ca9d-4b2d-be05-2eeb3c728d1e","name":"Paris","address":null,"latitude":null,"longitude":null,"visit_order":1,"arrival_date":null,"departure_date":null,"budget":75,"notes":"Book tickets","version":2,"created_at":"2026-12-17T10:38:43.648Z"}
+HTTP 200
+
+$ PUT /api/locations/{id}   {"notes":"Tickets booked!","version":1}   # User B зі старою версією
+{"error":"Conflict: location was modified by another user","current_version":2,"message":"Reload the location and retry the update with the current version.","timestamp":"2026-12-17T10:38:43.943Z"}
+HTTP 409
+
+$ PUT /api/locations/{id}   {"notes":"x"}   # без version
+{"error":"Validation error","details":["version is required"],"timestamp":"2026-12-17T10:38:44.002Z"}
+HTTP 400

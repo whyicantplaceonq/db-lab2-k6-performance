@@ -1,0 +1,17 @@
+$ git show 0fe729a:docs/schema.sql | psql -d schema_orig   # схема з шаблону
+NOTICE:  database "schema_orig" does not exist, skipping
+CREATE EXTENSION
+CREATE TABLE
+CREATE TABLE
+ERROR:  syntax error at or near "$"
+LINE 2: RETURNS TRIGGER AS $
+                           ^
+ERROR:  syntax error at or near "RETURN"
+LINE 1: RETURN NEW;
+        ^
+WARNING:  there is no transaction in progress
+COMMIT
+ERROR:  syntax error at or near "$"
+
+$ psql -d traveler -f docs/schema.sql   # виправлена схема
+OK: схему застосовано без помилок

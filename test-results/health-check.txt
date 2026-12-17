@@ -1,0 +1,18 @@
+$ curl -i http://127.0.0.1:4567/health   # БД працює
+HTTP/1.1 200 OK
+{"status":"healthy","timestamp":"2026-12-17T10:38:06.316Z","uptime":102537,"database":{"status":"healthy","responseTime":7.29}}
+
+$ docker compose stop db
+ Container lab1-db-1 Stopped 
+$ curl -i http://127.0.0.1:4567/health   # БД зупинено
+HTTP/1.1 503 Service Unavailable
+{"status":"unhealthy","timestamp":"2026-12-17T10:38:07.081Z","uptime":103302,"database":{"status":"unhealthy"}}
+
+$ curl -i http://127.0.0.1:4567/api/travel-plans   # БД зупинено
+HTTP/1.1 500 Internal Server Error
+{"error":"Internal error","timestamp":"2026-12-17T10:38:07.126Z"}
+$ docker compose start db
+ Container lab1-db-1 Started 
+$ curl -i http://127.0.0.1:4567/health   # після відновлення
+HTTP/1.1 200 OK
+{"status":"healthy","timestamp":"2026-12-17T10:38:13.904Z","uptime":110125,"database":{"status":"healthy","responseTime":7.26}}

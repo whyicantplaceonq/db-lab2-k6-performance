@@ -1,0 +1,27 @@
+
+# Проблема 1: Concurrent Plan Updates
+PASS  User A (budget) -> 200, version 2
+PASS  User B зі старою version -> 409
+PASS  бюджет A не втрачено
+PASS  50 одночасних PUT з однією version: рівно 1 успіх  — 200=1, 409=49
+PASS  version зросла рівно на 1  — version=2
+
+# Проблема 2: Sequential Location Addition
+PASS  Madrid і Barcelona -> 201
+PASS  порядки різні та дорівнюють {3,4}  — Madrid=3, Barcelona=4
+PASS  100 одночасних POST -> усі 201  — статуси: 201
+PASS  visit_order унікальні та без пропусків  — всього 104, max=104
+
+# Зміна visit_order під навантаженням
+PASS  усі запити успішні  — статуси: 200,200,200,201
+PASS  порядки унікальні  — порядок: 1,2,3,4,8
+
+# Проблема 3: Concurrent Location Updates
+  (локація має поле version: true)
+  A=200, B=409, підсумок: budget=75, notes="Book tickets"
+PASS  рівно один із двох PUT отримав 409 (а не мовчки перезаписав)
+PASS  409 містить current_version
+PASS  повтор з новою version -> 200, обидві зміни збережено  — budget=75, notes="Tickets booked!", version=3
+PASS  40 одночасних PUT з однією version: рівно 1 успіх  — 200=1, 409=39
+
+Усі перевірки пройдені
