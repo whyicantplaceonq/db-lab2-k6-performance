@@ -1,0 +1,6 @@
+users=1000 duration=30.7s think≈500ms host=http://127.0.0.1:4567
+requests=59638 throughput=1940 req/s
+latency ms: p50=2.1 p95=7.1 p99=11.3 max=48.0
+statuses: DELETE 204=1000  GET 200=35022  POST 201=9815  PUT 200=13801
+5xx/network errors: 0
+RESULT: p95 < 200 ms, помилок немає

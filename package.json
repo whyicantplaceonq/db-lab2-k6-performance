@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "race": "node scripts/race.mjs",
-    "load": "node scripts/load.mjs"
+    "load": "node scripts/load.mjs",
+    "hurl": "node scripts/hurl.mjs"
   },
   "engines": {
     "node": ">=20"

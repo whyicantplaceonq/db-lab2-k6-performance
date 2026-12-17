@@ -1,0 +1,6 @@
+users=1000 duration=15.5s think≈0ms host=http://127.0.0.1:4567
+requests=58535 throughput=3785 req/s
+latency ms: p50=261.4 p95=281.1 p99=293.8 max=381.6
+statuses: DELETE 204=1000  GET 200=34410  POST 201=9589  PUT 200=13536
+5xx/network errors: 0
+RESULT: вимоги NFR не виконано
